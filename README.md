@@ -1,6 +1,12 @@
 # Scheme Pro：实现一个 Scheme 解释器
 
-本作业实现 [OurScheme.md](OurScheme.md) 定义的 Scheme 子集。
+> SJTU CS1965-01 2026Fall 第四次大作业
+> 
+> 本次大作业受启发于CS61A，预计验收时间12月25日，
+>
+> 本作业实现 [OurScheme.md](OurScheme.md) 定义的 Scheme 子集。
+
+> 助教已实现过所有程序，但是该项目还是不算完善（比如应有的测试、OurScheme.md文档的完整性验证，因为是从无到有先实现然后写的readme等内容）
 
 建议先阅读 [Preview.md](Preview.md)，了解 S-expression、Pair、AST 和解释器。然后概览整个README，理解各阶段的目标和要求。
 **尤其是bonus，希望大家多多支持**
@@ -233,7 +239,7 @@ valgrind --leak-check=full --show-leak-kinds=all ./build/SCHEME_INT < gc-test.sc
 这个项目由我重构，个人能力有限，但是大家学习了git！任何地方的理解、文稿、代码、编译、运行、调试、测试等问题都可以向我提出，如果确实出现错误，可以考虑向我提出并且向仓库正确提交PullRequest，每个正确发送且我确认收到的PR获得2分
 
 
-Acknowledgement:
+### Acknowledgement:
 Developed by 肖睿铭 [@albus](albus.xiao@sjtu.edu.cn)
 
 Thanks to ??????(wait and see!)
