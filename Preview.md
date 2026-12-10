@@ -297,7 +297,7 @@ Syntatic Word是Scheme语言的关键字，它们是一些不可或缺的或者�
 
 ### 4.1 Special Form & Call Procedure
 
-q没有被引用的List在 Scheme 中通常被视为一个过程调用（此处为广义的，不只指函数调用）。
+没有被引用的List在 Scheme 中通常被视为一个过程调用（此处为广义的，不只指函数调用）。
 
 按照我们刚刚所述，普通过程调用通常计算(eval)被调用过程(operator)和参数(operand)，再调用(apply)该过程,这样一种行为被称为调用过程(Call Procedure).
 
