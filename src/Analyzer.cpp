@@ -39,7 +39,7 @@ namespace Analyzer {
             case Datum_Type::D_String:
             return AST::ASTNode(new LiteralNode(datum));
             case Datum_Type::D_Symbol:
-
+            
         }
     }
 }
