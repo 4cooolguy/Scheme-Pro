@@ -17,5 +17,7 @@ target_link_libraries(SCHEME_LIB PUBLIC UTILITY)
 add_executable(SCHEME_INT
     src/main.cpp)
 target_link_libraries(SCHEME_INT PRIVATE SCHEME_LIB)
-
+add_executable(code 
+    src/oj_main.cpp)
+target_link_libraries(code PRIVATE SCHEME_LIB)
 
