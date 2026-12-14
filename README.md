@@ -326,6 +326,6 @@ Git 提交历史的组织与管理，作为git主讲，我希望更多的人能�
 
 
 ### Acknowledgement:
-Developed by 2025级肖睿铭 [@albus](albus.xiao@sjtu.edu.cn)
+Developed by 2025级肖睿铭 [@albus](mailto:albus.xiao@sjtu.edu.cn)
 
-Thanks to ???
+Thanks to 2026级宛建宇 [@SDY](mailto:purplecloud@sjtu.edu.cn) ,感谢他在第一轮实现过程中的积极反馈和谏言。
