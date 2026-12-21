@@ -17,24 +17,24 @@ namespace {
         public:
         Datum datum;
         explicit LiteralNode(Datum da) : datum(std::move(da)) {}
-        Evaluator::EvalResult eval(Frame::Env&, bool) const override {
-            throw std::logic_error("evaluator is not complete.");
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
+            return Evaluator::EvalResult(datum);
         }
     };
     class VariableNode : public AST::ASTNodeBase {
         public:
         int depth, pos;
         explicit VariableNode(int de, int po) : depth(std::move(de)), pos(std::move(po)) {}
-        Evaluator::EvalResult eval(Frame::Env&, bool) const override {
-            throw std::logic_error("evaluator is not complete.");
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
+            return env.get(depth, pos);
         }
     };
     class QuoteNode : public AST::ASTNodeBase {
         public:
         Datum datum;
         explicit QuoteNode(Datum da) : datum(std::move(da)) {}
-        Evaluator::EvalResult eval(Frame::Env&, bool) const override {
-            throw std::logic_error("evaluator is not complete.");
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
+            return Evaluator::EvalResult(datum);
         }
     };
     class CallNode : public AST::ASTNodeBase {
@@ -42,8 +42,15 @@ namespace {
         AST::ASTNode func;
         std::vector<AST::ASTNode> paras;
         explicit CallNode(AST::ASTNode f, std::vector<AST::ASTNode> p) : func(std::move(f)), paras(std::move(p)) {}
-        Evaluator::EvalResult eval(Frame::Env&, bool) const override {
-            throw std::logic_error("evaluator is not complete.");
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
+            Datum f = Evaluator::evaluate(*func, env);
+            std::vector<Datum> args;
+            for (int i = 0; i < paras.size(); i++) 
+                args.push_back(Evaluator::evaluate(*paras[i], env));
+            if (tail == false)
+            return Evaluator::apply(f, args, env);
+            else 
+            return Evaluator::EvalResult::tail_call(f, args, env.shared_from_this());
         }
     };
     class IfNode : public AST::ASTNodeBase {
@@ -51,16 +58,25 @@ namespace {
         AST::ASTNode text, yes;
         std::optional<AST::ASTNode> no;
         explicit IfNode(AST::ASTNode t, AST::ASTNode y, std::optional<AST::ASTNode> n) : text(std::move(t)), yes(std::move(y)), no(std::move(n)) {}
-        Evaluator::EvalResult eval(Frame::Env&, bool) const override {
-            throw std::logic_error("evaluator is not complete.");
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
+            Datum opt = Evaluator::evaluate(*text, env);
+            if (opt.getType() == D_Boolean && static_cast<const BooleanDatum&>(*opt.base).value == false) {
+                if (no.has_value()) return (*no)->eval(env, tail);
+                else return Evaluator::EvalResult(Datum(new VoidDatum));
+            } else {
+                return yes->eval(env, tail);
+            }
         }
     };
     class BeginNode : public AST::ASTNodeBase {
         public:
         std::vector<AST::ASTNode> asts;
         explicit BeginNode(std::vector<AST::ASTNode> a) : asts(std::move(a)) {}
-        Evaluator::EvalResult eval(Frame::Env&, bool) const override {
-            throw std::logic_error("evaluator is not complete.");
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
+            for (int i = 0 ; i + 1 < asts.size(); i++) {
+                Evaluator::evaluate(*asts[i], env);
+            }
+            return asts.back()->eval(env, tail);
         }
     };
     class SetNode : public AST::ASTNodeBase {
@@ -68,8 +84,10 @@ namespace {
         int depth, pos;
         AST::ASTNode value;
         explicit SetNode(int d, int p, AST::ASTNode v) : depth(std::move(d)), pos(std::move(p)), value(std::move(v)) {}
-        Evaluator::EvalResult eval(Frame::Env&, bool) const override {
-            throw std::logic_error("evaluator is not complete.");
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
+            Datum v = Evaluator::evaluate(*value, env);
+            env.set(depth, pos, v);
+            return Evaluator::EvalResult(Datum(new VoidDatum));
         }
     };
     class DefineNode : public AST::ASTNodeBase {
@@ -77,8 +95,10 @@ namespace {
         int pos;
         AST::ASTNode value;
         explicit DefineNode(int p, AST::ASTNode v) : pos(std::move(p)), value(std::move(v)) {}
-        Evaluator::EvalResult eval(Frame::Env&, bool) const override {
-            throw std::logic_error("evaluator is not complete.");
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
+            Datum v = Evaluator::evaluate(*value, env);
+            env.add(v);
+            return Evaluator::EvalResult(Datum(new VoidDatum));
         }
     };
     class LambdaNode : public AST::ASTNodeBase {
@@ -88,8 +108,8 @@ namespace {
         std::vector<AST::ASTNode> bodys;
         explicit LambdaNode(std::vector<std::string> f, std::optional<std::string> r, std::vector<AST::ASTNode> b) : 
             fixed(std::move(f)), rest(std::move(r)), bodys(std::move(b)) {}
-        Evaluator::EvalResult eval(Frame::Env&, bool) const override {
-            throw std::logic_error("evaluator is not complete.");
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
+            return Evaluator::EvalResult(Datum(new Evaluator::ClosureProcedure(fixed, rest, bodys, env.shared_from_this())));
         }
     };
     std::vector<Datum> divide_list(Datum datum) {
@@ -206,11 +226,7 @@ namespace Analyzer {
                     std::vector<std::string> fixed;
                     std::optional<std::string> rest;
                     std::vector<AST::ASTNode> bodys;
-                    if (datums[1].getType() == D_Symbol) {
-                        rest = static_cast<const SymbolDatum&>(*datums[1].base).value;
-                    } else {
-                        table_analysis(datums[1], fixed, rest);
-                    }
+                    table_analysis(datums[1], fixed, rest);
                     std::vector<std::string> names = fixed;
                     if (rest.has_value()) names.push_back(*rest);
                     Frame::CompileEnv childenv(&environment, names);

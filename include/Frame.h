@@ -9,6 +9,7 @@
 #include <vector>
 
 namespace Frame {
+    using Datum_Utility::Datum;
     struct CompileEnv {
         CompileEnv* parent;
         std::vector<std::string> local_vars;
@@ -24,13 +25,12 @@ namespace Frame {
     };
 
     struct Env : std::enable_shared_from_this<Env> {
-        // TODO Evaluation: design the runtime environment's storage.
-
+        std::shared_ptr<Env> parent;
+        std::vector<Datum> values;
         explicit Env(std::shared_ptr<Env> = {});
         Datum_Utility::Datum get(int depth, int index) const;
         void set(int depth, int index, Datum_Utility::Datum);
         void add(Datum_Utility::Datum);
     };
 }
-
 #endif

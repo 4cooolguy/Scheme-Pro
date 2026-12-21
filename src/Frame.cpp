@@ -1,4 +1,5 @@
 #include "Frame.h"
+#include "Exception.h"
 
 #include <algorithm>
 #include <stdexcept>
@@ -73,27 +74,32 @@ namespace Frame {
         root->introduced_aliases.insert_or_assign(introduced, original);
     }
 
-    Env::Env(std::shared_ptr<Env>)
+    Env::Env(std::shared_ptr<Env> p) : parent(std::move(p)) {}
+
+    Datum_Utility::Datum Env::get(int depth, int pos) const
     {
-        // TODO Evaluation: initialize a runtime frame and its enclosing environment.
-        throw std::logic_error("Runtime environment is not implemented");
+        const Env* cur = this;
+        for (int i = 1; i <= depth; i++) {
+            if (cur->parent == nullptr) throw SchemeException::Evaluator_Error("找不到了");
+            cur = cur->parent.get();
+        }
+        if (pos < 0 || pos >=cur->values.size()) throw SchemeException::Evaluator_Error("找不到了");
+        return cur->values[pos];
     }
 
-    Datum_Utility::Datum Env::get(int, int) const
+    void Env::set(int depth, int pos, Datum_Utility::Datum v)
     {
-        // TODO Evaluation: retrieve the binding at the lexical address.
-        throw std::logic_error("Runtime environment lookup is not implemented");
+        Env* cur = this;
+        for (int i = 1; i <= depth; i++) {
+            if (cur->parent == nullptr) throw SchemeException::Evaluator_Error("找不到了");
+            cur = cur->parent.get();
+        }
+        if (pos < 0 || pos >=cur->values.size()) throw SchemeException::Evaluator_Error("找不到了");
+        cur->values[pos] = std::move(v);
     }
 
-    void Env::set(int, int, Datum_Utility::Datum)
+    void Env::add(Datum_Utility::Datum v)
     {
-        // TODO Evaluation: update the binding at the lexical address.
-        throw std::logic_error("Runtime environment assignment is not implemented");
-    }
-
-    void Env::add(Datum_Utility::Datum)
-    {
-        // TODO Evaluation: add a binding in the current frame.
-        throw std::logic_error("Runtime environment binding is not implemented");
+        values.push_back(std::move(v));
     }
 }
