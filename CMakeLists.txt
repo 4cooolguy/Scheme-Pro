@@ -19,4 +19,5 @@ target_link_libraries(SCHEME_INT PRIVATE SCHEME_LIB)
 add_executable(code 
     src/oj_main.cpp)
 target_link_libraries(code PRIVATE SCHEME_LIB)
+set_target_properties(code PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR})
 

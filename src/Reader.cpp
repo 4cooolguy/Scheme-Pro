@@ -3,6 +3,8 @@
 
 #include <stdexcept>
 #include <vector>
+#include <numeric>
+#include <cstdlib>
 namespace Lexer {
     bool validSymbol(const std::string& symbol)
     {
@@ -26,7 +28,7 @@ namespace Lexer {
 
     bool CharSets::is_hex_digit(char ch)
     {
-        if (CharSets::is_digit(ch) || ('a' <= ch && ch <= 'f'))
+        if (CharSets::is_digit(ch) || ('a' <= ch && ch <= 'f') || ('A' <= ch && ch <= 'F'))
             return true;
         return false;
     }
@@ -85,7 +87,7 @@ namespace Lexer {
         long long ans = 0;
         for (const char ch : digits) {
             if (!digit_check(radix, ch)) return std::nullopt;
-            int value = CharSets::is_digit(ch) ? ch - '0' : ch - 'a' + 10;
+            int value = CharSets::is_digit(ch) ? ch - '0' : (ch >= 'a' ? ch - 'a' + 10 : ch - 'A' + 10);
             if (ans > (limit - value) / radix) return std::nullopt;
             ans = ans * radix + value;
         }
@@ -126,7 +128,9 @@ namespace Lexer {
             const auto nume = string_to_int(numerator, radix, neg ? 2147483648LL : 2147483647LL);
             if (!deno || !nume || *deno == 0) 
                 return std::nullopt;
-            return std::make_pair(static_cast<int>(neg ? -*nume : *nume), static_cast<int>(*deno));
+            auto g = std::gcd(std::abs(*nume), *deno);
+            auto n = *nume / g, d = *deno / g;
+            return std::make_pair(static_cast<int>(neg ? -n : n), static_cast<int>(d));
         } else {
             const auto value = string_to_int(number.substr(i), radix, neg ? 2147483648LL : 2147483647LL);
             if (!value) return std::nullopt;

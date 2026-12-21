@@ -282,6 +282,9 @@ namespace {
     Datum tailloop(Evaluator::EvalResult r) {
         while(std::holds_alternative<Evaluator::TailCall>(r.result)) {
             const Evaluator::TailCall& tc = std::get<Evaluator::TailCall>(r.result);
+            if (tc.procedure.getType() != Datum_Utility::Datum_Type::D_Closure &&
+                tc.procedure.getType() != Datum_Utility::Datum_Type::D_Primitive)
+                throw SchemeException::Unexpected_Type("这不是过程");
             const auto& proc = static_cast<const Evaluator::ProcedureDatum&>(*tc.procedure.base);
             r = proc.apply(tc.arguments, *tc.environment);
         }

@@ -22,7 +22,7 @@ int main()
             } 
         } catch (const std::exception& e) {
                 if (input.peek() == -1) break;
-                std::cout << e.what() << '\n';
+                std::cerr << e.what() << '\n';
             }
         
     }
