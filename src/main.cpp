@@ -10,7 +10,7 @@ int main()
     auto env = Evaluator::make_global_environment(compile_env);
     Reader::CharStream input(std::cin);
     while(1) {
-        std::cout << ">" << std::flush;
+        std::cerr << ">" << std::flush;
         if (input.peek() == -1) break;
         try {
             Datum d = Reader::read_datum(input);
