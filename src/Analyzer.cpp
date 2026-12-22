@@ -95,10 +95,11 @@ namespace {
         int pos;
         AST::ASTNode value;
         explicit DefineNode(int p, AST::ASTNode v) : pos(std::move(p)), value(std::move(v)) {}
-        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {
-            Datum v = Evaluator::evaluate(*value, env);
-            env.add(v);
-            return Evaluator::EvalResult(Datum(new VoidDatum));
+        Evaluator::EvalResult eval(Frame::Env& env, bool tail) const override {            
+            env.add(Datum(new VoidDatum));            
+            Datum v = Evaluator::evaluate(*value, env);            
+            env.set(0, pos, v);            
+            return Evaluator::EvalResult(Datum(new VoidDatum));        
         }
     };
     class LambdaNode : public AST::ASTNodeBase {
