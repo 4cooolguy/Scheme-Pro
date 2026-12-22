@@ -130,6 +130,7 @@ namespace Lexer {
                 return std::nullopt;
             auto g = std::gcd(std::abs(*nume), *deno);
             auto n = *nume / g, d = *deno / g;
+            if (d == 1) return return static_cast<int>(neg ? -n : n);
             return std::make_pair(static_cast<int>(neg ? -n : n), static_cast<int>(d));
         } else {
             const auto value = string_to_int(number.substr(i), radix, neg ? 2147483648LL : 2147483647LL);
