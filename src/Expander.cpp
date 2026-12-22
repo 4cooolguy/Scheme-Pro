@@ -343,13 +343,15 @@ namespace Expander
                 sumV_env(cdr(model), env, Vs);
             }
         }
-        Datum build(const Datum &datum, const std::map<std::string, Datum> &env, std::map<std::string, std::string> &renamed)
+        Datum build(const Datum &datum, const std::map<std::string, Datum> &env, std::map<std::string, std::string> &renamed, bool quoted)
         {
             if (datum.getType() == D_Symbol)
             {
                 auto name = static_cast<const SymbolDatum &>(*datum.base).value;
                 if (env.count(name))
                     return env.at(name);
+                if (quoted) 
+                    return datum;
                 if (is_banned(name))
                     return datum;
                 if (!renamed.count(name))
@@ -364,6 +366,11 @@ namespace Expander
             if (datum.getType() == D_Pair)
             {
                 auto rest = cdr(datum);
+                auto head = car(datum);
+                if (!quoted && head.getType() == D_Symbol &&
+                    static_cast<const SymbolDatum &>(*head.base).value == "quote" && !env.count("quote"))
+                    return Datum(new PairDatum({head, build(cdr(datum), env, renamed, true)}));
+
                 if (rest.getType() == D_Pair && car(rest).getType() == D_Symbol &&
                     static_cast<const SymbolDatum &>(*car(rest).base).value == "...")
                 {
@@ -383,14 +390,14 @@ namespace Expander
                             for (int k = 0; k < i; k++) c = cdr(c);
                             subenv.insert_or_assign(v, car(c));
                         }
-                        pieces.push_back(build(model, subenv, renamed));
+                        pieces.push_back(build(model, subenv, renamed, quoted));
                     }
-                    auto result = build (tail, env, renamed);
+                    auto result = build (tail, env, renamed, quoted);
                     for (int i = pieces.size() - 1; i >= 0; i--)
                         result = Datum(new PairDatum({pieces[i], result}));
                     return result;
                 }    
-                return Datum(new PairDatum({build(car(datum), env, renamed), build(cdr(datum), env, renamed)}));
+                return Datum(new PairDatum({build(car(datum), env, renamed,quoted), build(cdr(datum), env, renamed, quoted)}));
             }
             return datum;
         }
@@ -402,7 +409,7 @@ namespace Expander
                 std::map<std::string, Datum> env;
                 std::map<std::string, std::string> renamed;
                 if (match(cdr(r.first), cdr(datum), macro, env))
-                    return expand(build(r.second, env, renamed));
+                    return expand(build(r.second, env, renamed, false));
             }
             throw SchemeException::Expander_Error("没有合适hi的宏匹配（");
         }
