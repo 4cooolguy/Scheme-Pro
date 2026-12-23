@@ -61,7 +61,8 @@ namespace Lexer {
 
     bool CharSets::is_delimiter(char ch)
     {
-        if (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r') return true;
+        if (ch == ' ' || ch == '\t' || ch == '\n' ||
+            ch == '\r'|| ch == '\v' || ch == '\f') return true;
         if (ch == '(' || ch == ')') return true;
         if (ch == '\'' ) return true;
         if (ch == '"') return true;
@@ -145,7 +146,8 @@ namespace Reader {
         void skip(Reader::CharStream& stream) {
             while(stream.peek() != -1) {
                 int character = stream.peek();
-                if (character == ' ' || character == '\t' || character == '\n' || character == '\r') stream.get();
+                if (character == ' ' || character == '\t' || character == '\n' ||
+                    character == '\r' || character == '\v' || character == '\f') stream.get();
                 else if (character == ';') {
                     while (stream.peek() != -1 && stream.peek() != '\n') stream.get();
                 }
