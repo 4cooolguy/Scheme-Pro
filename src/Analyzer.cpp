@@ -181,6 +181,7 @@ namespace Analyzer {
                     return AST::ASTNode(new SetNode(depth, pos, analyze(datums[2], environment)));
                 } else if (is_function(datums[0], "define")) {
                     if (!environment.is_global()) throw SchemeException::Incorrect_Form("设置环境不是顶层");
+                    if (datums.size() < 3) throw SchemeException::Incorrect_Form("define变量不够");
                     if (datums[1].getType() == D_Symbol) {
                         if (datums.size() != 3) throw SchemeException::Incorrect_Form("define格式错误");
                         auto name = static_cast<const SymbolDatum&>(*datums[1].base).value;
